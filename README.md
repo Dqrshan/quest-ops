@@ -111,10 +111,29 @@ Copy `.env.example` to `.env.local`.
 
 ### Limits
 
-- It runs as one server process. Several instances would need the bus moved to Postgres `LISTEN/NOTIFY` or Redis; the subscribe interface stays the same.
+- It runs as one server process (see the deploy section). Several instances would need the bus moved to Postgres `LISTEN/NOTIFY` or Redis; the subscribe interface stays the same.
 - There are no organizer accounts or roles beyond the passcode, and no payments or ticketing.
 - In-page QR scanning needs a browser with `BarcodeDetector` (Chrome on Android). Elsewhere the phone camera opens the same link.
 - Load has been tested to 60 connections on a laptop, not to a full venue. Load-test before a large crowd.
+
+## Deploy on AWS EC2 (free tier)
+
+QuestOps is one Node process with a SQLite file, so a single free-tier instance runs it. The `deploy/` folder sets up Ubuntu 24.04 with Node 24, the app under systemd (restarts on crash and reboot, bound to localhost), Caddy in front for automatic HTTPS, a nightly SQLite backup (14 kept), 2 GB of swap and automatic security updates.
+
+1. Launch a `t3.small` (2 GB, free-tier eligible on accounts created after 15 July 2025; `t3.micro` works with the swap) running Ubuntu 24.04. Open 80 and 443 to everyone and 22 to your IP only. Attach an Elastic IP.
+2. Point an `A` record for your domain at that IP. HTTPS is required: production cookies are `Secure` and the in-page scanner needs it.
+3. First deploy, from the repo root:
+   ```bash
+   HOST=ubuntu@<ip> KEY=~/.ssh/<key>.pem DOMAIN=<your.domain> deploy/deploy.sh --setup
+   ```
+4. Put the secrets on the server, never in git:
+   ```bash
+   ssh -i ~/.ssh/<key>.pem ubuntu@<ip> 'sudo nano /etc/questops.env'   # CONSOLE_PASSCODE=..., GROQ_API_KEY=...
+   ssh -i ~/.ssh/<key>.pem ubuntu@<ip> 'sudo systemctl restart questops'
+   ```
+5. Later deploys: the same command without `--setup`. If your home IP changes and SSH times out, run `SG=<security-group-id> deploy/allow-my-ip.sh`.
+
+Logs: `journalctl -u questops -f` for the app, `/var/log/caddy/questops.log` for requests. Backups: `/var/lib/questops/backups/`.
 
 ## How Kiro was used
 
