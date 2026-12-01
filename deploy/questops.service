@@ -1,0 +1,31 @@
+[Unit]
+Description=QuestOps (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=questops
+Group=questops
+WorkingDirectory=/opt/questops
+EnvironmentFile=/etc/questops.env
+ExecStart=/usr/bin/node /opt/questops/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=always
+RestartSec=3
+# One process: the live bus and the SQLite connection live in memory.
+LimitNOFILE=65536
+
+# Hardening: the app may only write its own data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/questops /opt/questops/.next
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

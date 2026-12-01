@@ -1,0 +1,25 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The live board and phone streams are Server-Sent Events: never buffer them.
+	@stream path /api/board/*/stream /api/play/*/stream
+	reverse_proxy @stream 127.0.0.1:3000 {
+		flush_interval -1
+	}
+
+	reverse_proxy 127.0.0.1:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/questops.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+}

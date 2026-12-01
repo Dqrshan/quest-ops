@@ -1,0 +1,8 @@
+[Unit]
+Description=QuestOps SQLite backup
+
+[Service]
+Type=oneshot
+User=questops
+Group=questops
+ExecStart=/usr/local/bin/questops-backup
