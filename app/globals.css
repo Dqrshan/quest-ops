@@ -723,6 +723,8 @@ button.route__btn:focus-visible { outline: 2px solid var(--color-focus); outline
 .spotlight { gap: var(--space-lg); align-items: center; }
 .spotlight .spooky { color: var(--color-accent-ink); }
 .spotlight__line { flex: 1 1 auto; min-width: 0; }
+/* The spotlight takes a row's height: show only rows that fit whole, never a half-cut name. */
+.screen:has(.spotlight) .billing--small tbody tr:nth-child(n+7) { display: none; }
 .intermission__glyph { color: var(--color-ink-2); }
 .intermission--alert .intermission__glyph { color: var(--color-blood-ink); }
 .finale__h { display: flex; align-items: flex-end; gap: var(--space-lg); }
