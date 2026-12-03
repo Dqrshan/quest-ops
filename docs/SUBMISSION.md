@@ -141,6 +141,10 @@ Paste these as tags (23 of the 25 allowed):
 typescript, react, next.js, node.js, sqlite, better-sqlite3, server-sent-events, groq, gpt-oss-120b, kiro, aws, amazon-ec2, ubuntu, caddy, lets-encrypt, systemd, css, qrcode, barcode-detection-api, fontsource, puppeteer, ffmpeg, github
 ```
 
+## Thumbnail
+
+Use `docs/gallery/00-thumbnail.png` (1800×1200, 3:2, 0.23 MB).
+
 ## Image gallery
 
 Upload these from `docs/gallery/`, in this order. They are 1800×1200 (3:2) PNGs, each under 0.5 MB. Use the line below each as its caption.
