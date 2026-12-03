@@ -111,6 +111,37 @@ A task was ticked only after a test, an API call or a screenshot proved it. Hapt
 
 ---
 
+## How the project meets the main technology requirement (Kiro)
+
+QuestOps was built in Kiro from an empty folder. The `.kiro/` folder is committed, so judges can check every item below in the repo.
+
+| Kiro product | Used | What it does in QuestOps |
+| --- | --- | --- |
+| **Kiro CLI (agent)** | Yes | The whole project was built in Kiro CLI sessions: the code, the redesign, the Groq integration, the AWS deploy, the demo recording and these docs. The agent ran builds, API tests, load tests and headless-browser screenshots to check its own work before calling a task done. |
+| **Specs** | Yes | `.kiro/specs/live-ops/` drove the live-operations phase, the core of the product. `requirements.md` has 10 user stories with acceptance criteria (shared broadcaster, announcements, round clock, stalled players, point adjustments, CSV export, the guided player, the venue screen, guided setup, the self-playing demo). `design.md` covers the architecture, data model, endpoints and simulator. `tasks.md` is the implementation plan. A task was ticked only after a test, an API call or a screenshot verified it, so task 6.3b (haptics) is still open until it's tested on a real phone. |
+| **Steering** | Yes | `.kiro/steering/product.md` holds the people, terms and rules that always hold ("quiz answers never leave the server", "every error says what happened and what to do next", "the demo is labelled as simulated"). `tech.md` holds the stack and conventions ("never add a per-connection database poll", "every write bumps `events.version` in the same transaction"). `design.md` holds the visual system and is loaded only for UI files. All three were included in every later session, which kept long builds consistent. |
+| **Hooks** | Yes | `.kiro/hooks/typecheck-on-stop.json` runs the strict TypeScript check when the agent finishes a turn. `design-lint-on-css-save.json` runs the Hallmark design linter whenever `app/globals.css` or `app/tokens.css` is saved. `spec-sync-on-stop.json` is an agent hook that makes the agent tick or untick `tasks.md` to match what was actually verified. It fired at the end of each turn and kept the task list honest. |
+| **Subagents** | Yes | A fresh-context subagent ran the design finish review of the redesigned pages, so the reviewer had no memory of building them. Its verdict was "fix", and its findings were fixed. |
+| **Skills** | Yes | Three design skills from `~/.kiro/skills/`: **Impeccable** (product brief, direction seed, design detector), **Hallmark** (theme dealing, layout gates, the `sloplint` linter the hook runs) and **tasteskill** (`design-taste-frontend`, anti-template rules). |
+| **Custom agents** | No | |
+| **MCP servers** | No | |
+| **Property-based testing (PBT)** | No | Verification was end-to-end instead: API scripts, a 60-connection load test and headless-browser screenshots. |
+| **Powers** | No | |
+
+## Pre-existing code or work used
+
+QuestOps is a new project. The repo's first commit is dated 21 November 2026, inside the submission period (30 October to 4 December 2026), and the folder was empty when work began. No boilerplate, starter kit, template repo or earlier project was used. `create-next-app` wasn't used either: `package.json`, the Next.js config and every page and component were written for this project.
+
+Third-party work it relies on:
+- **Libraries** (npm, under their own licences): Next.js, React, better-sqlite3, `qrcode`, and Fontsource packages for the fonts Antonio, Hanken Grotesk and Azeret Mono (all SIL Open Font License).
+- **Design skill output:** `app/base.css`, a 20-line reset, and the starting spacing and type scale in `app/tokens.css` came from Hallmark's `theme.mjs scaffold` command (Hallmark is MIT licensed). The colours, fonts and all other styles were written for this project.
+- **Services:** Groq (`openai/gpt-oss-120b`) for AI drafting, and AWS EC2 for hosting. Ubuntu, Node.js, Caddy and Let's Encrypt run on the server.
+- **Tools used only to make the submission:** Puppeteer to film the demo and ffmpeg to cut it. Neither is part of the app.
+
+Everything else was written for QuestOps during the submission period: the app code, the built-in quest packs, the Haunted Hall demo and its simulator, the Halloween SVG glyphs, the deploy scripts, the screenshots and this write-up.
+
+---
+
 ## Built with
 
 Paste these as tags (23 of the 25 allowed):
